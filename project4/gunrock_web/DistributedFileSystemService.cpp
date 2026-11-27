@@ -267,7 +267,8 @@ void DistributedFileSystemService::put(HTTPRequest *request,
 
     inode_t destination = statOrThrow(fileSystem, fileInodeNumber);
     if (destination.type != UFS_REGULAR_FILE) {
-      throw ClientError::conflict();
+      // The specified conflict case is a file blocking an implicit parent dir.
+      throw ClientError::badRequest();
     }
     int bytesWritten = fileSystem->write(fileInodeNumber, body.data(),
                                          static_cast<int>(body.size()));
