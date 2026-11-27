@@ -2,6 +2,8 @@
 #include <string>
 #include <algorithm>
 #include <cstring>
+#include <climits>
+#include <cstdlib>
 
 #include "LocalFileSystem.h"
 #include "Disk.h"
@@ -16,13 +18,21 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  // Parse command line arguments
-  /*
   Disk *disk = new Disk(argv[1], UFS_BLOCK_SIZE);
   LocalFileSystem *fileSystem = new LocalFileSystem(disk);
-  int parentInode = stoi(argv[2]);
-  string entryName = string(argv[3]);
-  */
+  char *end = NULL;
+  long parsedParent = strtol(argv[2], &end, 10);
+  if (end == argv[2] || *end != '\0' || parsedParent < INT_MIN ||
+      parsedParent > INT_MAX) {
+    cerr << "Error removing entry" << endl;
+    return 1;
+  }
+  int parentInode = static_cast<int>(parsedParent);
 
+  string entryName(argv[3]);
+  if (fileSystem->unlink(parentInode, entryName) < 0) {
+    cerr << "Error removing entry" << endl;
+    return 1;
+  }
   return 0;
 }

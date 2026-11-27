@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <climits>
+#include <cstdlib>
 
 #include "LocalFileSystem.h"
 #include "Disk.h"
@@ -16,13 +18,22 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  // Parse command line arguments
-  /*
   Disk *disk = new Disk(argv[1], UFS_BLOCK_SIZE);
   LocalFileSystem *fileSystem = new LocalFileSystem(disk);
-  int parentInode = stoi(argv[2]);
-  string directory = string(argv[3]);
-  */
-  
+  char *end = NULL;
+  long parsedParent = strtol(argv[2], &end, 10);
+  if (end == argv[2] || *end != '\0' || parsedParent < INT_MIN ||
+      parsedParent > INT_MAX) {
+    cerr << "Error creating directory" << endl;
+    return 1;
+  }
+  int parentInode = static_cast<int>(parsedParent);
+
+  string directory(argv[3]);
+  // keep duplicate-name and allocation rules centralized in LocalFileSystem
+  if (fileSystem->create(parentInode, UFS_DIRECTORY, directory) < 0) {
+    cerr << "Error creating directory" << endl;
+    return 1;
+  }
   return 0;
 }
